@@ -117,7 +117,8 @@
         el('span', { class: 'ob-room-name', text: r.name }),
         el('span', { class: 'ob-room-tags', text: r.tags }),
         el('span', { class: 'ob-room-price', text: '平日 ' + money(r.weekday) + '｜假日 ' + money(r.weekend) }),
-        id === 'all' ? el('span', { class: 'ob-room-tags', text: r.baseGuests + ' 人以內，超過每人每晚 +' + money(r.extraPerPerson) }) : null,
+        id === 'all' ? el('span', { class: 'ob-room-price', text: r.baseGuests + ' 人以內，超過每人每晚 +' + money(r.extraPerPerson) }) : null,
+        id === 'all' ? el('span', { class: 'ob-room-price', text: (S.info.kidAge || 6) + ' 歲以下不佔床免費' }) : null,
       ]));
     });
     wrap.appendChild(grid);

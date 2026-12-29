@@ -65,7 +65,7 @@
 .ob-done-badge{display:inline-block;background:#0E3B53;color:#fff;padding:6px 16px;border-radius:999px;font-weight:700}
 .ob-code{font-size:16px}.ob-code strong{font-size:22px;letter-spacing:2px;color:#0E3B53}
 .ob-warn{background:#FBF4E2;border:1px solid #EBD9A8;border-radius:10px;padding:10px 12px;color:#6B5216}
-@media (max-width:520px){.ob-card{padding:16px 14px}.ob-cal{gap:3px}.ob-day{min-height:50px}.ob-day .s{font-size:9.5pt}}
+@media (max-width:520px){.ob-card{padding:16px 14px}.ob-cal-card{padding:16px 8px}.ob-cal{gap:2px}.ob-day{min-height:50px;padding:4px 1px}.ob-day .s{font-size:8.5pt;letter-spacing:-.3px;white-space:nowrap}}
 .ob-done-badge.off{background:#9AA9AF}
 .ob-copy{border:1px solid #B9CDD3;background:#fff;color:#0E3B53;border-radius:999px;padding:6px 14px;font:inherit;font-size:11.2pt;font-weight:700;cursor:pointer;vertical-align:middle}
 .ob-copy:hover{border-color:#0E3B53}

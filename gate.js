@@ -17,7 +17,7 @@
     box.setAttribute('style', 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0E3B53;padding:20px;font-family:"Noto Sans TC",system-ui,sans-serif;z-index:9999');
     box.innerHTML =
       '<form style="background:#FFFFFF;border-radius:20px;padding:32px 28px;width:100%;max-width:340px;text-align:center;box-sizing:border-box">' +
-      '<img src="images/logo.png" alt="" style="width:72px;height:72px;border-radius:50%">' +
+      '<img src="logo.png" alt="" style="width:72px;height:72px;border-radius:50%">' +
       '<h1 style="margin:12px 0 4px;font-size:22px;color:#0E3B53">58.8 海寓</h1>' +
       '<p style="margin:0 0 18px;color:#4D6470;font-size:15px">網站準備中，請輸入密碼</p>' +
       '<label for="gate-pw" style="position:absolute;left:-9999px">密碼</label>' +

@@ -24,7 +24,7 @@ button,input,select{font:inherit}
 .login input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #B9CDD3;border-radius:10px;font-size:16px;margin:10px 0}
 .err{color:#B3261E;font-weight:700;min-height:1em;margin:6px 0}
 .tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:11.2pt;font-weight:700}
-.st-pending{background:#FBF4E2;color:#6B5216}.st-confirmed{background:#DCEFF3;color:#0E3B53}.st-cancelled,.st-expired{background:#EEF1F2;color:#4D6470}
+.st-pending{background:#FBF4E2;color:#6B5216}.st-paid{background:#B3261E;color:#fff}.paidbox{background:#FDECEA;border:1px solid #F2B8B5;border-radius:10px;padding:8px 10px;margin:6px 0;color:#7A1C16;font-weight:700}.st-confirmed{background:#DCEFF3;color:#0E3B53}.st-cancelled,.st-expired{background:#EEF1F2;color:#4D6470}
 .bk-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
 .bk-head strong{font-size:16px;color:#0E3B53}
 .bk p{margin:4px 0}
@@ -39,6 +39,7 @@ table.cal{border-collapse:collapse;font-size:11.2pt}
 .cal thead th{background:#F6FAFB;cursor:pointer;line-height:1.2;padding:4px 0}
 .cal thead th.sat,.cal thead th.hol{background:#FBF4E2;color:#6B5216}
 .cal td button{width:100%;height:40px;border:0;background:transparent;cursor:pointer;font-size:10.5pt}
+.cal td.c-paid button{background:#E9897F;color:#fff;font-weight:700}
 .cal td.c-pending button{background:#F5D98C;color:#5A430E;font-weight:700}
 .cal td.c-confirmed button{background:#16677A;color:#fff;font-weight:700}
 .cal td.c-closed button{background:#9AA9AF;color:#fff}
@@ -63,7 +64,7 @@ var app = document.getElementById('app');
 var PW = sessionStorage.getItem('haiyu_admin') || '';
 var tab = 'list', month = null, filter = 'active', data = null;
 var WEEK = ['日','一','二','三','四','五','六'];
-var STATUS = { pending: '等待匯款', confirmed: '已確認', cancelled: '已取消', expired: '已過期' };
+var STATUS = { paid: '客人已回報匯款', pending: '等待匯款', confirmed: '已確認', cancelled: '已取消', expired: '已過期' };
 
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function money(n){ return '$' + Number(n).toLocaleString('en-US'); }
@@ -109,15 +110,18 @@ function loadList(){
 function drawList(){
   var v = document.getElementById('view'), t = today();
   var list = data.bookings.filter(function(b){
-    if (filter === 'active') return (b.status === 'pending' || b.status === 'confirmed') && b.checkout >= t;
-    if (filter === 'pending') return b.status === 'pending';
+    if (filter === 'active') return (b.status === 'pending' || b.status === 'paid' || b.status === 'confirmed') && b.checkout >= t;
+    if (filter === 'pending') return b.status === 'pending' || b.status === 'paid';
     return true;
   });
-  var pend = data.bookings.filter(function(b){ return b.status === 'pending'; }).length;
+  var pend = data.bookings.filter(function(b){ return b.status === 'pending' || b.status === 'paid'; }).length;
+  var paidN = data.bookings.filter(function(b){ return b.status === 'paid'; }).length;
   var h = '<div class="filter">' +
-    [['active','即將入住'],['pending','等待匯款（'+pend+'）'],['all','全部']].map(function(f){
+    [['active','即將入住'],['pending','未確認（'+pend+'）'],['all','全部']].map(function(f){
       return '<button class="btn '+(filter===f[0]?'':'ghost')+'" data-f="'+f[0]+'">'+f[1]+'</button>'; }).join('') +
-    '<button class="btn ghost" id="reload">重新整理</button></div>';
+    '<button class="btn ghost" id="reload">重新整理</button></div>' +
+    (paidN ? '<div class="paidbox">有 '+paidN+' 筆客人已回報匯款，請核對網銀後按「確認」。</div>' : '') +
+    (data.hasBank === false ? '<div class="card muted">提醒：還沒在 Cloudflare 設定 BANK_INFO，客人訂房後看不到匯款資訊。</div>' : '');
   if (!list.length) h += '<div class="card muted">目前沒有訂單。</div>';
   list.forEach(function(b){
     var room = data.rooms[b.room] ? data.rooms[b.room].name : b.room;
@@ -127,10 +131,12 @@ function drawList(){
       '<p>電話 <a href="tel:'+esc(b.phone)+'">'+esc(b.phone)+'</a>'+(b.line_id?'　LINE：'+esc(b.line_id):'')+'</p>' +
       '<p>'+b.guests+' 人'+(b.pets?'　🐾 會帶寵物':'')+'　總價 '+money(b.total)+'　訂金 <strong>'+money(b.deposit)+'</strong></p>' +
       (b.note ? '<p class="muted">備註：'+esc(b.note)+'</p>' : '') +
+      (b.paid_last5 ? '<div class="paidbox">客人回報已匯款：末 5 碼 '+esc(b.paid_last5)+'，金額 '+(b.paid_amount?money(b.paid_amount):'未填')+(b.paid_note?'，'+esc(b.paid_note):'')+'（'+twTime(b.paid_at)+'）</div>' : '') +
       '<p class="muted">編號 '+esc(b.code)+'　下單 '+twTime(b.created_at)+(b.status==='pending'?'　保留到 '+twTime(b.expires_at)+'（剩約 '+left+' 小時）':'')+'</p>' +
       '<div class="acts">' +
-      (b.status==='pending' ? '<button class="btn ok" data-a="confirm" data-id="'+b.id+'">已收到匯款，確認</button><button class="btn ghost" data-a="extend" data-id="'+b.id+'">延長 24 小時</button>' : '') +
-      (b.status==='pending'||b.status==='confirmed' ? '<button class="btn no" data-a="cancel" data-id="'+b.id+'">取消訂單</button>' : '') +
+      (b.status==='pending'||b.status==='paid' ? '<button class="btn ok" data-a="confirm" data-id="'+b.id+'">已收到匯款，確認</button>' : '') +
+      (b.status==='pending' ? '<button class="btn ghost" data-a="extend" data-id="'+b.id+'">延長 24 小時</button>' : '') +
+      (b.status==='pending'||b.status==='paid'||b.status==='confirmed' ? '<button class="btn no" data-a="cancel" data-id="'+b.id+'">取消訂單</button>' : '') +
       '</div></div>';
   });
   v.innerHTML = h;
@@ -172,12 +178,13 @@ function drawCal(r, from, to){
       if (n && n.booking_id == null) { cls='c-closed'; txt='關'; }
       else if (n && n.status==='confirmed') { cls='c-confirmed'; txt=esc((n.name||'').slice(0,2)); }
       else if (n && n.status==='pending') { cls='c-pending'; txt=esc((n.name||'').slice(0,2)); }
+      else if (n && n.status==='paid') { cls='c-paid'; txt=esc((n.name||'').slice(0,2)); }
       if (d < t) cls += ' past';
       h += '<td class="'+cls+'"><button data-room="'+id+'" data-date="'+d+'" data-code="'+(n&&n.code?esc(n.code):'')+'" aria-label="'+esc(r.rooms[id].name)+' '+nice(d)+'">'+txt+'</button></td>';
     });
     h += '</tr>';
   });
-  h += '</tbody></table></div><div class="legend"><span><i style="background:#F5D98C"></i>等待匯款</span><span><i style="background:#16677A"></i>已確認</span><span><i style="background:#9AA9AF"></i>關房</span><span><i style="background:#FBF4E2;border:1px solid #EBD9A8"></i>假日價</span></div>' +
+  h += '</tbody></table></div><div class="legend"><span><i style="background:#F5D98C"></i>等待匯款</span><span><i style="background:#E9897F"></i>已回報匯款</span><span><i style="background:#16677A"></i>已確認</span><span><i style="background:#9AA9AF"></i>關房</span><span><i style="background:#FBF4E2;border:1px solid #EBD9A8"></i>假日價</span></div>' +
     '<div class="card"><strong style="color:#0E3B53">一次關房／開房</strong><div class="row" style="margin-top:8px"><select id="br"><option value="all">全部房間</option>'+Object.keys(r.rooms).map(function(id){ return '<option value="'+id+'">'+esc(r.rooms[id].name)+'</option>'; }).join('')+'</select>' +
     '<input type="date" id="bf"> 到 <input type="date" id="bt"><button class="btn" id="bclose">關房</button><button class="btn ghost" id="bopen">開放</button></div><p class="muted" style="margin:0">已經有人訂的晚上不會被影響。</p></div>';
   v.innerHTML = h;
@@ -192,7 +199,7 @@ function drawCal(r, from, to){
   v.querySelectorAll('td button').forEach(function(b){
     b.onclick = function(){
       var td=b.parentNode, room=b.dataset.room, d=b.dataset.date, name=r.rooms[room].name;
-      if (td.classList.contains('c-pending')||td.classList.contains('c-confirmed')) {
+      if (td.classList.contains('c-pending')||td.classList.contains('c-paid')||td.classList.contains('c-confirmed')) {
         tab='list'; filter='all'; main();
         setTimeout(function(){ var c=[].slice.call(document.querySelectorAll('.bk')).filter(function(x){ return x.textContent.indexOf(b.dataset.code)>=0; })[0]; if(c){ c.scrollIntoView({block:'center'}); c.style.outline='3px solid #DDB866'; } }, 600);
         return;

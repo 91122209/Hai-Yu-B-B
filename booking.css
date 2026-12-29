@@ -1,0 +1,67 @@
+/* 58.8 海寓 線上訂房樣式 */
+#online-booking{display:flex;flex-direction:column;gap:16px;font-size:11.2pt}
+.ob-card{background:#fff;border:1px solid #D6E6EA;border-radius:18px;padding:20px 22px}
+.ob-card h3{margin:0 0 12px;font-size:19.2px;color:#0E3B53}
+.ob-loading,.ob-off{color:#4D6470}
+.ob-off p{margin:0 0 12px}
+.ob-btn{display:inline-block;border:0;cursor:pointer;text-decoration:none;background:#0E3B53;color:#fff;padding:12px 24px;border-radius:999px;font:inherit;font-weight:700}
+.ob-btn:hover{background:#16677A;color:#fff}
+.ob-btn:disabled{opacity:.6;cursor:wait}
+.ob-link{background:none;border:0;padding:6px 0;margin-top:6px;color:#16677A;text-decoration:underline;font:inherit;cursor:pointer}
+.ob-rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.ob-room{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#F6FAFB;border:2px solid #D6E6EA;border-radius:14px;padding:12px 14px;cursor:pointer;font:inherit;color:#1F3340}
+.ob-room:hover{border-color:#2A8C9E}
+.ob-room.on{border-color:#0E3B53;background:#DCEFF3}
+.ob-room-name{font-weight:700;color:#0E3B53;font-size:16px}
+.ob-room-tags{color:#8A6A1F;font-size:11.2pt}
+.ob-room-price{color:#4D6470;font-size:11.2pt}
+.ob-hint{margin:0 0 10px;color:#16677A;font-weight:700}
+.ob-cal-head,.ob-cal,.ob-legend{max-width:640px}
+.ob-cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;color:#0E3B53;font-size:16px}
+.ob-nav{width:40px;height:40px;border-radius:50%;border:1px solid #D6E6EA;background:#fff;color:#0E3B53;font-size:22px;line-height:1;cursor:pointer}
+.ob-nav:disabled{opacity:.3;cursor:default}
+.ob-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.ob-wk{text-align:center;color:#4D6470;font-size:11.2pt;padding:4px 0}
+.ob-wk.sat{color:#8A6A1F;font-weight:700}
+.ob-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:54px;padding:4px 0;border:1px solid #D6E6EA;border-radius:10px;background:#fff;color:#1F3340;font:inherit;cursor:pointer}
+.ob-day .n{font-weight:700;font-size:15px;line-height:1.2}
+.ob-day .s{font-size:10.5pt;color:#4D6470;line-height:1.2}
+.ob-day:hover:not(:disabled){border-color:#16677A}
+.ob-day.wkd{background:#FBF4E2;border-color:#EBD9A8}
+.ob-day.wkd .s{color:#8A6A1F}
+.ob-day:disabled{cursor:default;opacity:.45}
+.ob-day.full{background:#EEF1F2}
+.ob-day.full .n{text-decoration:line-through}
+.ob-day.past{background:transparent;border-color:transparent}
+.ob-day.mid{background:#DCEFF3;border-color:#B5DCE4;opacity:1}
+.ob-day.sel{background:#0E3B53;border-color:#0E3B53;color:#fff;opacity:1}
+.ob-day.sel .s{color:#E9CD85;font-weight:700}
+.ob-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;color:#4D6470}
+.ob-legend span{display:inline-flex;align-items:center;gap:6px}
+.ob-legend i{display:inline-block;width:16px;height:16px;border-radius:4px;border:1px solid #D6E6EA}
+.lg-free{background:#fff}.lg-wkd{background:#FBF4E2;border-color:#EBD9A8!important}.lg-full{background:#EEF1F2}
+.ob-sum{background:#F6FAFB;border:1px solid #D6E6EA;border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.ob-sum p{margin:0 0 4px}
+.ob-sum-room{font-weight:700;color:#0E3B53;font-size:16px}
+.ob-sum ul{list-style:none;margin:8px 0;padding:0}
+.ob-sum li{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #D6E6EA;color:#4D6470}
+.ob-total{display:flex;justify-content:space-between;align-items:baseline;font-size:16px}
+.ob-total strong{font-size:22px;color:#0E3B53}
+.ob-dep{color:#8A6A1F;font-weight:700}
+.ob-form{display:flex;flex-direction:column;gap:12px}
+.ob-field{display:flex;flex-direction:column;gap:4px}
+.ob-label{font-weight:700;color:#0E3B53}
+.ob-field input,.ob-field select,.ob-field textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid #B9CDD3;border-radius:10px;background:#fff;color:#1F3340;width:100%;box-sizing:border-box}
+.ob-field input:focus,.ob-field select:focus,.ob-field textarea:focus{outline:2px solid #2A8C9E;outline-offset:1px;border-color:#2A8C9E}
+.ob-note{color:#4D6470;font-size:11.2pt;margin:0}
+.ob-check{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.ob-check input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:#0E3B53}
+.ob-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.ob-err{margin:0;color:#B3261E;font-weight:700;min-height:1em}
+.ob-submit{align-self:stretch;padding:14px;font-size:17px}
+.ob-done{border-color:#16677A;border-width:2px}
+.ob-done p{margin:0 0 8px}
+.ob-done-badge{display:inline-block;background:#0E3B53;color:#fff;padding:6px 16px;border-radius:999px;font-weight:700}
+.ob-code{font-size:16px}.ob-code strong{font-size:22px;letter-spacing:2px;color:#0E3B53}
+.ob-warn{background:#FBF4E2;border:1px solid #EBD9A8;border-radius:10px;padding:10px 12px;color:#6B5216}
+@media (max-width:520px){.ob-card{padding:16px 14px}.ob-cal{gap:3px}.ob-day{min-height:50px}.ob-day .s{font-size:9.5pt}}

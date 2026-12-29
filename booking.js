@@ -127,7 +127,7 @@
 
   function stepDates() {
     var wrap = el('div', { class: 'ob-card ob-cal-card' }, [el('h3', { text: '2. 選擇日期' })]);
-    var hint = !S.checkin ? '請點選「入住」日期' : !S.checkout ? '請點選「退房」日期' : '';
+    var hint = !S.checkin ? '請點選「入住」日期' : !S.checkout ? '請點選「退房」日期（再按一次入住日可以取消）' : '';
     wrap.appendChild(el('p', { class: 'ob-hint', 'aria-live': 'polite', text: hint || (nice(S.checkin) + ' 入住 → ' + nice(S.checkout) + ' 退房，共 ' + nightsOf(S.checkin, S.checkout).length + ' 晚') }));
 
     var y = +S.month.slice(0, 4), m = +S.month.slice(5, 7);
@@ -172,15 +172,16 @@
       if (d > S.checkin && nightsOf(S.checkin, d).length <= S.info.maxNights) {
         canClick = !nightsOf(S.checkin, d).some(function (x) { return isTaken(S.room, x); });
       }
-      if (d <= S.checkin && !past && !taken) canClick = true; // 改選較早的入住日
+      if (d <= S.checkin && !past && !taken) canClick = true; // 改選較早的入住日，或再按一次取消
     }
+    if (d === S.checkin || d === S.checkout) canClick = true; // 已選的日期可以再按一次取消
     if (past || tooFar) cls += ' past';
     else if (taken) cls += ' full';
     if (wk && !past && !taken) cls += ' wkd';
     if (d === S.checkin) { cls += ' sel start'; label = '入住'; }
     if (d === S.checkout) { cls += ' sel end'; label = '退房'; }
     if (S.checkin && S.checkout && d > S.checkin && d < S.checkout) cls += ' mid';
-    var sub = label || (past || tooFar ? '' : taken ? '已訂' : String(wk ? r.weekend : r.weekday));
+    var sub = label || (past || tooFar ? '' : taken ? '已訂' : money(wk ? r.weekend : r.weekday));
     var b = el('button', {
       type: 'button', class: cls, 'aria-label': nice(d) + (taken ? ' 已訂滿' : '') + (label ? ' ' + label : ''),
       onclick: function () { pick(d); },
@@ -190,10 +191,12 @@
   }
 
   function pick(d) {
-    if (!S.checkin || S.checkout || d <= S.checkin) { S.checkin = d; S.checkout = null; }
+    if (d === S.checkout) { S.checkout = null; render(); return; }            // 再按一次退房日：取消退房
+    if (d === S.checkin) { S.checkin = S.checkout = null; render(); return; } // 再按一次入住日：全部取消
+    if (!S.checkin || S.checkout || d < S.checkin) { S.checkin = d; S.checkout = null; }
     else S.checkout = d;
     render();
-    if (S.checkout) { var f = box.querySelector('.ob-form-card'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    if (S.checkout) { var f = box.querySelector('.ob-form-card'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
   }
 
   function calcPrice(guests) {

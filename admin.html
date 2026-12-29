@@ -124,12 +124,12 @@ function drawList(){
     (data.hasBank === false ? '<div class="card muted">提醒：還沒在 Cloudflare 設定 BANK_INFO，客人訂房後看不到匯款資訊。</div>' : '');
   if (!list.length) h += '<div class="card muted">目前沒有訂單。</div>';
   list.forEach(function(b){
-    var room = data.rooms[b.room] ? data.rooms[b.room].name : b.room;
+    var room = b.room === 'all' && data.whole ? data.whole.name : data.rooms[b.room] ? data.rooms[b.room].name : b.room;
     var left = b.status === 'pending' ? Math.max(0, Math.round((b.expires_at - Date.now())/3600000)) : 0;
     h += '<div class="card bk"><div class="bk-head"><strong>'+esc(b.name)+'｜'+esc(room)+'</strong><span class="tag st-'+b.status+'">'+STATUS[b.status]+'</span></div>' +
       '<p>'+nice(b.checkin)+' 入住 → '+nice(b.checkout)+' 退房，'+b.nights+' 晚</p>' +
       '<p>電話 <a href="tel:'+esc(b.phone)+'">'+esc(b.phone)+'</a>'+(b.line_id?'　LINE：'+esc(b.line_id):'')+'</p>' +
-      '<p>'+b.guests+' 人'+(b.pets?'　🐾 會帶寵物':'')+'　總價 '+money(b.total)+'　訂金 <strong>'+money(b.deposit)+'</strong></p>' +
+      '<p>'+b.guests+' 人'+(b.kids?'＋幼兒 '+b.kids+' 位':'')+(b.pets?'　🐾 會帶寵物':'')+'　總價 '+money(b.total)+'　訂金 <strong>'+money(b.deposit)+'</strong></p>' +
       (b.note ? '<p class="muted">備註：'+esc(b.note)+'</p>' : '') +
       (b.paid_last5 ? '<div class="paidbox">客人回報已匯款：末 5 碼 '+esc(b.paid_last5)+'，金額 '+(b.paid_amount?money(b.paid_amount):'未填')+(b.paid_note?'，'+esc(b.paid_note):'')+'（'+twTime(b.paid_at)+'）</div>' : '') +
       '<p class="muted">編號 '+esc(b.code)+'　下單 '+twTime(b.created_at)+(b.status==='pending'?'　保留到 '+twTime(b.expires_at)+'（剩約 '+left+' 小時）':'')+'</p>' +

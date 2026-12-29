@@ -65,6 +65,31 @@
     box.appendChild(stepRooms());
     if (S.room) box.appendChild(stepDates());
     if (S.room && S.checkin && S.checkout) box.appendChild(stepForm());
+    box.appendChild(lookupCard());
+  }
+
+  // ---------- 查詢訂單／回報匯款 ----------
+  function lookupCard() {
+    var wrap = el('details', { class: 'ob-card ob-lookup' }, [el('summary', { text: '已經訂過了？查看匯款資訊、回報匯款' })]);
+    var form = el('form', { class: 'ob-form', novalidate: '' });
+    form.appendChild(el('label', { class: 'ob-field' }, [el('span', { class: 'ob-label', text: '訂單編號' }),
+      el('input', { name: 'code', maxlength: '8', placeholder: 'HY 開頭的 8 碼', autocapitalize: 'characters', autocomplete: 'off' })]));
+    form.appendChild(el('label', { class: 'ob-field' }, [el('span', { class: 'ob-label', text: '訂房時填的手機' }),
+      el('input', { name: 'phone', type: 'tel', inputmode: 'tel', maxlength: '20', autocomplete: 'tel' })]));
+    var err = el('p', { class: 'ob-err', role: 'alert' });
+    var btn = el('button', { type: 'submit', class: 'ob-btn', text: '查詢' });
+    form.appendChild(err); form.appendChild(btn);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var code = form.elements.code.value.trim().toUpperCase(), phone = form.elements.phone.value;
+      if (!code || !phone) { err.textContent = '請填訂單編號和手機'; return; }
+      btn.disabled = true; err.textContent = '';
+      api('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code, phone: phone }) })
+        .then(function (res) { btn.disabled = false; if (res.ok) { S.lastPhone = phone; done(res); } else err.textContent = res.error || '查不到'; })
+        .catch(function () { btn.disabled = false; err.textContent = '網路連線有問題，請稍後再試'; });
+    });
+    wrap.appendChild(form);
+    return wrap;
   }
 
   function stepRooms() {
@@ -204,7 +229,7 @@
     form.appendChild(err);
     var btn = el('button', { type: 'submit', class: 'ob-btn ob-submit', text: '送出訂房' });
     form.appendChild(btn);
-    form.appendChild(el('p', { class: 'ob-note', text: '送出後房間會為你保留 ' + S.info.holdHours + ' 小時，我們會用電話或 LINE 提供匯款資訊。' }));
+    form.appendChild(el('p', { class: 'ob-note', text: '送出後畫面會顯示匯款資訊，房間為你保留 ' + S.info.holdHours + ' 小時，請在時間內匯款。' }));
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -224,7 +249,7 @@
         }),
       }).then(function (res) {
         S.sending = false;
-        if (res.ok) return done(res);
+        if (res.ok) { S.lastPhone = f.phone.value; return done(res); }
         btn.disabled = false; btn.textContent = '送出訂房';
         err.textContent = res.error || '送出失敗，請稍後再試';
         if (/訂走/.test(res.error || '')) refreshTaken().then(function () { S.checkin = S.checkout = null; render(); var h = box.querySelector('.ob-hint'); if (h) h.textContent = '剛剛那幾天被訂走了，請重新選擇日期'; });
@@ -237,20 +262,93 @@
     return wrap;
   }
 
+  function twTime(ms) {
+    var t = new Date(ms + 8 * 3600000);
+    return (t.getUTCMonth() + 1) + '/' + t.getUTCDate() + ' ' + String(t.getUTCHours()).padStart(2, '0') + ':' + String(t.getUTCMinutes()).padStart(2, '0');
+  }
+
+  function copyBtn(text, label) {
+    var b = el('button', { type: 'button', class: 'ob-copy', text: label || '複製' });
+    b.addEventListener('click', function () {
+      var ok = function () { b.textContent = '已複製'; setTimeout(function () { b.textContent = label || '複製'; }, 1800); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, function () { fallback(); });
+      else fallback();
+      function fallback() {
+        var t = el('textarea', {}); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+        document.body.appendChild(t); t.select();
+        try { document.execCommand('copy'); ok(); } catch (e) { b.textContent = '請長按手動複製'; }
+        document.body.removeChild(t);
+      }
+    });
+    return b;
+  }
+
   function done(res) {
-    var t = new Date(res.expiresAt + 8 * 3600000);
-    var exp = (t.getUTCMonth() + 1) + '/' + t.getUTCDate() + ' ' + String(t.getUTCHours()).padStart(2, '0') + ':' + String(t.getUTCMinutes()).padStart(2, '0');
     box.innerHTML = '';
-    box.appendChild(el('div', { class: 'ob-card ob-done' }, [
-      el('p', { class: 'ob-done-badge', text: '已收到你的訂房' }),
-      el('p', { class: 'ob-code' }, ['訂單編號 ', el('strong', { text: res.code })]),
-      el('p', { text: res.roomName + '｜' + nice(res.checkin) + ' 入住 → ' + nice(res.checkout) + ' 退房，' + res.nights + ' 晚' }),
-      el('p', { text: '總價 ' + money(res.total) + '，訂金 ' + money(res.deposit) }),
-      el('p', { class: 'ob-warn', text: '房間保留到 ' + exp + '。我們會盡快用電話或 LINE 提供匯款資訊；時間內沒有完成匯款，房間會自動釋出。' }),
-      el('p', { class: 'ob-note', text: '請把訂單編號截圖保存，匯款後告知帳號末 5 碼。' }),
-      el('button', { type: 'button', class: 'ob-link', text: '再訂一間', onclick: function () { S.room = S.checkin = S.checkout = null; load(); } }),
-    ]));
+    var card = el('div', { class: 'ob-card ob-done' });
+    var badge = { pending: '已收到你的訂房', paid: '已收到你的匯款回報', confirmed: '訂房已確認', expired: '訂單已過期', cancelled: '訂單已取消' }[res.status] || '訂單';
+    card.appendChild(el('p', { class: 'ob-done-badge' + (res.status === 'expired' || res.status === 'cancelled' ? ' off' : ''), text: badge }));
+    card.appendChild(el('p', { class: 'ob-code' }, ['訂單編號 ', el('strong', { text: res.code }), ' ', copyBtn(res.code)]));
+    card.appendChild(el('p', { text: res.roomName + '｜' + nice(res.checkin) + ' 入住 → ' + nice(res.checkout) + ' 退房，' + res.nights + ' 晚' }));
+    card.appendChild(el('p', { text: '總價 ' + money(res.total) + '，訂金 ' + money(res.deposit) }));
+
+    if (res.status === 'pending' || res.status === 'paid') {
+      if (res.bankInfo) {
+        var bank = el('div', { class: 'ob-bank' }, [
+          el('p', { class: 'ob-bank-title', text: '匯款資訊' }),
+          el('p', { class: 'ob-bank-amt' }, ['請匯訂金 ', el('strong', { text: money(res.deposit) })]),
+          el('pre', { class: 'ob-bank-info', text: res.bankInfo }),
+        ]);
+        var acct = (res.bankInfo.match(/\d[\d\s-]{7,}\d/) || [''])[0].replace(/[\s-]/g, '');
+        var row = el('div', { class: 'ob-bank-btns' }, [copyBtn(res.bankInfo, '複製匯款資訊')]);
+        if (acct) row.appendChild(copyBtn(acct, '只複製帳號'));
+        bank.appendChild(row);
+        card.appendChild(bank);
+      } else {
+        card.appendChild(el('p', { class: 'ob-warn', text: '我們會盡快用電話或 LINE 提供匯款資訊。' }));
+      }
+    }
+    if (res.status === 'pending') {
+      card.appendChild(el('p', { class: 'ob-warn', text: '房間保留到 ' + twTime(res.expiresAt) + '，請在這之前匯款，並按下面的「我已匯款」告訴我們。時間內沒有匯款，房間會自動釋出。' }));
+      card.appendChild(paidForm(res));
+    } else if (res.status === 'paid') {
+      card.appendChild(el('p', { class: 'ob-ok', text: '已收到你的匯款回報（末 5 碼 ' + res.paidLast5 + '），我們核對款項後會用電話或 LINE 跟你確認。房間已為你保留。' }));
+    } else if (res.status === 'confirmed') {
+      card.appendChild(el('p', { class: 'ob-ok', text: '已確認收到訂金，期待你的光臨！入住時間 15:00 後，退房 11:00 前。' }));
+    } else {
+      card.appendChild(el('p', { class: 'ob-warn', text: '這筆訂單已經不保留房間了。如果已經匯款，請直接來電 0937-636-773。' }));
+    }
+    card.appendChild(el('p', { class: 'ob-note', text: '請截圖保存訂單編號。之後可以在這頁最下面「已經訂過了？」用訂單編號和手機查詢。' }));
+    card.appendChild(el('button', { type: 'button', class: 'ob-link', text: '回到訂房', onclick: function () { S.room = S.checkin = S.checkout = null; load(); } }));
+    box.appendChild(card);
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function paidForm(res) {
+    var form = el('form', { class: 'ob-form ob-paid', novalidate: '' }, [el('p', { class: 'ob-bank-title', text: '我已匯款' })]);
+    form.appendChild(el('label', { class: 'ob-field' }, [el('span', { class: 'ob-label', text: '你的匯款帳號末 5 碼 *' }),
+      el('input', { name: 'last5', inputmode: 'numeric', maxlength: '5', pattern: '[0-9]{5}', autocomplete: 'off' })]));
+    var amt = el('input', { name: 'amount', inputmode: 'numeric', maxlength: '7' }); amt.value = String(res.deposit);
+    form.appendChild(el('label', { class: 'ob-field' }, [el('span', { class: 'ob-label', text: '匯款金額' }), amt]));
+    form.appendChild(el('label', { class: 'ob-field' }, [el('span', { class: 'ob-label', text: '備註（選填）' }),
+      el('input', { name: 'note', maxlength: '100', placeholder: '例如：用家人帳戶匯款' })]));
+    var err = el('p', { class: 'ob-err', role: 'alert' });
+    var btn = el('button', { type: 'submit', class: 'ob-btn ob-submit', text: '送出匯款回報' });
+    form.appendChild(err); form.appendChild(btn);
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = form.elements;
+      if (!/^\d{5}$/.test(f.last5.value.trim())) { err.textContent = '請填 5 個數字'; return; }
+      btn.disabled = true; btn.textContent = '送出中…'; err.textContent = '';
+      api('/api/paid', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: res.code, phone: S.lastPhone || '', last5: f.last5.value.trim(), amount: f.amount.value, note: f.note.value }),
+      }).then(function (r) {
+        if (r.ok) return done(r);
+        btn.disabled = false; btn.textContent = '送出匯款回報'; err.textContent = r.error || '送出失敗';
+      }).catch(function () { btn.disabled = false; btn.textContent = '送出匯款回報'; err.textContent = '網路連線有問題，請稍後再試'; });
+    });
+    return form;
   }
 
   load();

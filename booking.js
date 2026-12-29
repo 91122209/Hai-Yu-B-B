@@ -26,7 +26,12 @@
   function dow(s) { return new Date(s + 'T00:00:00Z').getUTCDay(); }
   function nice(s) { var p = s.split('-'); return (+p[1]) + '/' + (+p[2]) + '（' + WEEK[dow(s)] + '）'; }
   function isWeekend(s) { return dow(s) === 6 || S.info.holidays.indexOf(s) >= 0; }
-  function isTaken(room, d) { return (S.taken[room] || []).indexOf(d) >= 0; }
+  function isTaken(room, d) {
+    if (room === 'all') return Object.keys(S.info.rooms).some(function (id) { return isTaken(id, d); });
+    return (S.taken[room] || []).indexOf(d) >= 0;
+  }
+  function roomOf(id) { return id === 'all' ? S.info.whole : S.info.rooms[id]; }
+  function roomIds() { var ids = Object.keys(S.info.rooms); if (S.info.whole) ids.push('all'); return ids; }
   function nightsOf(a, b) { var out = []; for (var d = a; d < b; d = addDays(d, 1)) out.push(d); return out; }
   function maxDate() { return addDays(S.info.today, S.info.bookAheadDays); }
 
@@ -95,11 +100,11 @@
   function stepRooms() {
     var wrap = el('div', { class: 'ob-card' }, [el('h3', { text: '1. 選擇房間' })]);
     var grid = el('div', { class: 'ob-rooms', role: 'radiogroup', 'aria-label': '選擇房間' });
-    Object.keys(S.info.rooms).forEach(function (id) {
-      var r = S.info.rooms[id];
+    roomIds().forEach(function (id) {
+      var r = roomOf(id);
       var on = S.room === id;
       grid.appendChild(el('button', {
-        type: 'button', class: 'ob-room' + (on ? ' on' : ''), role: 'radio', 'aria-checked': on ? 'true' : 'false',
+        type: 'button', class: 'ob-room' + (on ? ' on' : '') + (id === 'all' ? ' whole' : ''), role: 'radio', 'aria-checked': on ? 'true' : 'false',
         onclick: function () {
           S.room = id;
           if (S.checkin && S.checkout && nightsOf(S.checkin, S.checkout).some(function (d) { return isTaken(id, d); })) {
@@ -112,6 +117,7 @@
         el('span', { class: 'ob-room-name', text: r.name }),
         el('span', { class: 'ob-room-tags', text: r.tags }),
         el('span', { class: 'ob-room-price', text: '平日 ' + money(r.weekday) + '｜假日 ' + money(r.weekend) }),
+        id === 'all' ? el('span', { class: 'ob-room-tags', text: r.baseGuests + ' 人以內，超過每人每晚 +' + money(r.extraPerPerson) }) : null,
       ]));
     });
     wrap.appendChild(grid);
@@ -139,7 +145,7 @@
     WEEK.forEach(function (w, i) { grid.appendChild(el('div', { class: 'ob-wk' + (i === 6 ? ' sat' : ''), text: w })); });
     var first = S.month + '-01';
     for (var i = 0; i < dow(first); i++) grid.appendChild(el('div'));
-    var r = S.info.rooms[S.room];
+    var r = roomOf(S.room);
     for (var d = first; d.slice(0, 7) === S.month; d = addDays(d, 1)) grid.appendChild(dayCell(d, r));
     wrap.appendChild(grid);
     wrap.appendChild(el('div', { class: 'ob-legend' }, [
@@ -189,23 +195,37 @@
     if (S.checkout) { var f = box.querySelector('.ob-form-card'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   }
 
-  function stepForm() {
-    var r = S.info.rooms[S.room];
-    var nights = nightsOf(S.checkin, S.checkout);
-    var total = 0, rows = [];
+  function calcPrice(guests) {
+    var r = roomOf(S.room);
+    var extra = S.room === 'all' ? Math.max(0, guests - r.baseGuests) * r.extraPerPerson : 0;
+    var nights = nightsOf(S.checkin, S.checkout), total = 0, rows = [];
     nights.forEach(function (d) {
-      var p = isWeekend(d) ? r.weekend : r.weekday; total += p;
-      rows.push(el('li', {}, [el('span', { text: nice(d) + (isWeekend(d) ? ' 假日' : ' 平日') }), el('span', { text: money(p) })]));
+      var p = (isWeekend(d) ? r.weekend : r.weekday) + extra; total += p;
+      rows.push({ d: d, p: p });
     });
-    var deposit = Math.ceil(total * S.info.depositRate / 100) * 100;
-    var wrap = el('div', { class: 'ob-card ob-form-card' }, [el('h3', { text: '3. 填寫資料' })]);
-    wrap.appendChild(el('div', { class: 'ob-sum' }, [
-      el('p', { class: 'ob-sum-room', text: r.name }),
+    return { r: r, nights: nights, rows: rows, total: total, extra: extra, deposit: Math.ceil(total * S.info.depositRate / 100) * 100 };
+  }
+
+  function summary(guests) {
+    var c = calcPrice(guests);
+    return el('div', { class: 'ob-sum' }, [
+      el('p', { class: 'ob-sum-room', text: c.r.name }),
       el('p', { text: nice(S.checkin) + ' 15:00 後入住 → ' + nice(S.checkout) + ' 11:00 前退房' }),
-      el('ul', {}, rows),
-      el('p', { class: 'ob-total' }, [el('span', { text: '共 ' + nights.length + ' 晚' }), el('strong', { text: money(total) })]),
-      el('p', { class: 'ob-dep', text: S.info.depositRate >= 1 ? '需匯全額 ' + money(total) : '訂金 ' + money(deposit) + '（房價 ' + Math.round(S.info.depositRate * 100) + '%），餘款入住時付清' }),
-    ]));
+      el('ul', {}, c.rows.map(function (x) {
+        return el('li', {}, [el('span', { text: nice(x.d) + (isWeekend(x.d) ? ' 假日' : ' 平日') }), el('span', { text: money(x.p) })]);
+      })),
+      c.extra ? el('p', { class: 'ob-note', text: '已含加人費：' + (guests - c.r.baseGuests) + ' 人 × ' + money(c.r.extraPerPerson) + '，每晚 +' + money(c.extra) }) : null,
+      el('p', { class: 'ob-total' }, [el('span', { text: '共 ' + c.nights.length + ' 晚' }), el('strong', { text: money(c.total) })]),
+      el('p', { class: 'ob-dep', text: S.info.depositRate >= 1 ? '需匯全額 ' + money(c.total) : '訂金 ' + money(c.deposit) + '（房價 ' + Math.round(S.info.depositRate * 100) + '%），餘款入住時付清' }),
+    ]);
+  }
+
+  function stepForm() {
+    var whole = S.room === 'all';
+    var wrap = el('div', { class: 'ob-card ob-form-card' }, [el('h3', { text: '3. 填寫資料' })]);
+    var defGuests = whole ? S.info.whole.baseGuests : (S.room === '3' || S.room === '1' ? 4 : 2);
+    var sum = summary(defGuests);
+    wrap.appendChild(sum);
 
     var form = el('form', { class: 'ob-form', novalidate: '' });
     function field(label, input, note) {
@@ -213,11 +233,17 @@
     }
     form.appendChild(field('姓名 *', el('input', { name: 'name', required: '', maxlength: '30', autocomplete: 'name' })));
     form.appendChild(field('手機 *', el('input', { name: 'phone', required: '', type: 'tel', inputmode: 'tel', maxlength: '20', autocomplete: 'tel', placeholder: '0912-345-678' })));
-    form.appendChild(field('LINE ID（選填）', el('input', { name: 'line', maxlength: '40' }), '方便我們用 LINE 傳匯款資訊給你'));
+    form.appendChild(field('LINE ID（選填）', el('input', { name: 'line', maxlength: '40' }), '方便我們用 LINE 跟你聯絡'));
     var g = el('select', { name: 'guests' });
-    for (var i = 1; i <= 8; i++) g.appendChild(el('option', { value: String(i), text: i + ' 人' }));
-    g.value = S.room === '3' || S.room === '1' ? '4' : '2';
-    form.appendChild(field('入住人數', g, '加床每人 $500，請在備註說明'));
+    var maxG = whole ? S.info.whole.maxGuests : 8;
+    for (var i = 1; i <= maxG; i++) g.appendChild(el('option', { value: String(i), text: i + ' 人' }));
+    g.value = String(defGuests);
+    g.addEventListener('change', function () { var n = summary(+g.value); wrap.replaceChild(n, sum); sum = n; });
+    var kidAge = S.info.kidAge || 6;
+    var kidSel = el('select', { name: 'kids' });
+    for (var k = 0; k <= (S.info.maxKids || 8); k++) kidSel.appendChild(el('option', { value: String(k), text: k ? k + ' 位' : '沒有' }));
+    form.appendChild(field('大人＋' + kidAge + ' 歲以上兒童', g, whole ? S.info.whole.baseGuests + ' 人以內不加價，超過每人每晚 +' + money(S.info.whole.extraPerPerson) + '，價格會自動算' : '加床每人 $500，請在備註說明'));
+    form.appendChild(field(kidAge + ' 歲以下幼兒（不佔床免費）', kidSel, whole ? '幼兒不算加人費，但會算進總人數，包棟總人數最多 ' + S.info.whole.maxGuests + ' 人' : '和大人同睡、不加床就免費'));
     form.appendChild(el('label', { class: 'ob-check' }, [el('input', { type: 'checkbox', name: 'pets' }), el('span', { text: '會帶寵物（寵物不可上床）' })]));
     form.appendChild(field('備註（選填）', el('textarea', { name: 'note', rows: '3', maxlength: '300' })));
     form.appendChild(el('input', { type: 'text', name: 'website', class: 'ob-hp', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' }));
@@ -237,6 +263,7 @@
       var f = form.elements;
       var msg = !f.name.value.trim() ? '請填寫姓名'
         : !/^\+?\d{8,15}$/.test(f.phone.value.replace(/[\s-]/g, '')) ? '請填寫正確的手機號碼'
+        : whole && (+f.guests.value + +f.kids.value) > S.info.whole.maxGuests ? '包棟總人數（含幼兒）最多 ' + S.info.whole.maxGuests + ' 人'
         : !f.agree.checked ? '請勾選已閱讀入住須知與退訂政策' : '';
       if (msg) { err.textContent = msg; return; }
       err.textContent = '';
@@ -245,7 +272,7 @@
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           room: S.room, checkin: S.checkin, checkout: S.checkout, name: f.name.value, phone: f.phone.value,
-          line: f.line.value, guests: f.guests.value, pets: f.pets.checked, note: f.note.value, website: f.website.value,
+          line: f.line.value, guests: f.guests.value, kids: f.kids.value, pets: f.pets.checked, note: f.note.value, website: f.website.value,
         }),
       }).then(function (res) {
         S.sending = false;

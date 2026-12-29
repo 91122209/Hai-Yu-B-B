@@ -15,6 +15,7 @@ body{margin:0;background:#F6FAFB}
 @media (max-width:520px){.cta-top{display:none}.brand-logo{width:64px!important;height:64px!important}.brand-name{font-size:32px!important;letter-spacing:4px!important}.nav-tabs{font-size:11.2pt!important}.nav-tabs a{padding:8px 16px!important}.brand-sub{font-size:11.2pt!important;letter-spacing:0!important}}
 a{color:#16677A}a:hover{color:#0E3B53}
 </style>
+<link rel="stylesheet" href="booking.css">
 </head>
 <body>
 <div style="font-family: 'Noto Sans TC', system-ui, sans-serif; color: #1F3340; background: #F6FAFB; line-height: 1.7">
@@ -44,13 +45,18 @@ a{color:#16677A}a:hover{color:#0E3B53}
 <div style="position: relative; max-width: 1200px; margin: 0 auto; padding: 64px 20px 110px">
 <p style="margin: 0; color: #E9CD85; font-size: 11.2pt; letter-spacing: 2px; font-weight: 700">ACCESS &amp; BOOKING</p>
 <h1 style="margin: 4px 0 10px; font-family: 'Noto Serif TC', serif; font-size: 40px; line-height: 1.3">交通與訂房</h1>
-<p style="margin: 0; color: #DCEFF3; max-width: 580px; font-size: 11.2pt">海寓在屏東東港，靠近大鵬灣。歡迎來電或加 LINE 詢問空房。</p>
+<p style="margin: 0; color: #DCEFF3; max-width: 580px; font-size: 11.2pt">海寓在屏東東港，靠近大鵬灣。可以直接在下面線上查空房、訂房，也歡迎來電或加 LINE。</p>
 </div>
 <svg aria-hidden="true" viewBox="0 0 1440 80" preserveAspectRatio="none" style="position: absolute; left: 0; bottom: -1px; display: block; width: 100%; height: 60px"><path d="M0,40 C200,75 420,5 720,32 C1000,58 1220,12 1440,38 L1440,80 L0,80 Z" fill="#F6FAFB"/></svg>
 </section>
+<section id="book" style="max-width: 1200px; margin: 0 auto; padding: 24px 20px 8px">
+<h2 style="margin: 0 0 6px; font-size: 27.2px; color: #0E3B53">線上訂房</h2>
+<p style="margin: 0 0 16px; color: #4D6470; font-size: 11.2pt">選房間、看空房、直接送出，不用等回覆。</p>
+<div id="online-booking"></div>
+</section>
 <section style="max-width: 1200px; margin: 0 auto; padding: 24px 20px 80px; display: flex; flex-wrap: wrap; gap: 28px">
 <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
-<h2 style="margin: 0; font-size: 27.2px; color: #0E3B53">訂房方式</h2>
+<h2 style="margin: 0; font-size: 27.2px; color: #0E3B53">電話／LINE 訂房</h2>
 <a href="tel:0937636773" style="text-decoration: none; color: #1F3340; background: #FFFFFF; border: 1px solid #D6E6EA; border-radius: 18px; padding: 18px 22px; display: flex; align-items: center; gap: 14px">
 <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#16677A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
 <span><span style="display: block; font-size: 11.2pt; color: #4D6470">電話訂房</span><span style="font-size: 19.2px; font-weight: 700; color: #0E3B53">0937-636-773</span></span>
@@ -62,9 +68,9 @@ a{color:#16677A}a:hover{color:#0E3B53}
 <div style="background: #0E3B53; color: #FFFFFF; border-radius: 18px; padding: 24px">
 <h3 style="margin: 0 0 16px; font-size: 19.2px">訂房流程</h3>
 <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 11.2pt; color: #E6F1F4">
-<li style="display: flex; gap: 12px; align-items: flex-start"><span style="flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; background: #DDB866; color: #0E3B53; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 11.2pt">1</span><span style="padding-top: 2px">可來電或加 LINE；詢問想住的日期與房型</span></li>
-<li style="display: flex; gap: 12px; align-items: flex-start"><span style="flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; background: #DDB866; color: #0E3B53; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 11.2pt">2</span><span style="padding-top: 2px">確認有空房後，我們會提供匯款資訊</span></li>
-<li style="display: flex; gap: 12px; align-items: flex-start"><span style="flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; background: #DDB866; color: #0E3B53; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 11.2pt">3</span><span style="padding-top: 2px">匯款後告知帳號末 5 碼，確認後即為您保留房間（<a href="notice.html#cancel" style="color: #DDB866">退訂政策</a>）</span></li>
+<li style="display: flex; gap: 12px; align-items: flex-start"><span style="flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; background: #DDB866; color: #0E3B53; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 11.2pt">1</span><span style="padding-top: 2px">線上選好房間和日期送出；或來電、加 LINE 詢問</span></li>
+<li style="display: flex; gap: 12px; align-items: flex-start"><span style="flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; background: #DDB866; color: #0E3B53; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 11.2pt">2</span><span style="padding-top: 2px">我們會提供匯款資訊；房間為你保留 48 小時</span></li>
+<li style="display: flex; gap: 12px; align-items: flex-start"><span style="flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; background: #DDB866; color: #0E3B53; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 11.2pt">3</span><span style="padding-top: 2px">匯款後告知帳號末 5 碼，確認後即完成訂房（<a href="notice.html#cancel" style="color: #DDB866">退訂政策</a>）</span></li>
 </ol>
 </div>
 </div>
@@ -127,5 +133,6 @@ a{color:#16677A}a:hover{color:#0E3B53}
 
 </div>
 
+<script src="booking.js"></script>
 </body>
 </html>

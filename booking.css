@@ -11,7 +11,7 @@
 .ob-rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .ob-room{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#F6FAFB;border:2px solid #D6E6EA;border-radius:14px;padding:12px 14px;cursor:pointer;font:inherit;color:#1F3340}
 .ob-room:hover{border-color:#2A8C9E}
-.ob-room.on{border-color:#0E3B53;background:#DCEFF3}
+.ob-room.on{border-color:#8A6A1F;background:#F5E6BE}
 .ob-room-name{font-weight:700;color:#0E3B53;font-size:16px}
 .ob-room-tags{color:#8A6A1F;font-size:11.2pt}
 .ob-room-price{color:#4D6470;font-size:11.2pt}
@@ -80,5 +80,3 @@
 .ob-paid{border-top:1px dashed #D6E6EA;padding-top:14px;margin-top:8px}
 .ob-lookup summary{cursor:pointer;font-weight:700;color:#16677A}
 .ob-lookup[open] summary{margin-bottom:12px}
-.ob-room.whole{background:#FBF4E2;border-color:#EBD9A8}
-.ob-room.whole.on{background:#F5E6BE;border-color:#8A6A1F}

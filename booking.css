@@ -65,3 +65,18 @@
 .ob-code{font-size:16px}.ob-code strong{font-size:22px;letter-spacing:2px;color:#0E3B53}
 .ob-warn{background:#FBF4E2;border:1px solid #EBD9A8;border-radius:10px;padding:10px 12px;color:#6B5216}
 @media (max-width:520px){.ob-card{padding:16px 14px}.ob-cal{gap:3px}.ob-day{min-height:50px}.ob-day .s{font-size:9.5pt}}
+.ob-done-badge.off{background:#9AA9AF}
+.ob-copy{border:1px solid #B9CDD3;background:#fff;color:#0E3B53;border-radius:999px;padding:6px 14px;font:inherit;font-size:11.2pt;font-weight:700;cursor:pointer;vertical-align:middle}
+.ob-copy:hover{border-color:#0E3B53}
+.ob-bank{background:#0E3B53;color:#fff;border-radius:14px;padding:16px 18px;margin:12px 0}
+.ob-bank p{margin:0 0 6px}
+.ob-bank-title{font-weight:700;font-size:17px;color:#E9CD85}
+.ob-paid .ob-bank-title{color:#0E3B53}
+.ob-bank-amt strong{font-size:22px;color:#fff}
+.ob-bank-info{margin:6px 0 12px;white-space:pre-wrap;word-break:break-all;font:inherit;font-size:16px;line-height:1.7;background:rgba(255,255,255,.08);border-radius:10px;padding:10px 12px}
+.ob-bank-btns{display:flex;flex-wrap:wrap;gap:8px}
+.ob-bank .ob-copy{background:#DDB866;border-color:#DDB866;color:#0E3B53}
+.ob-ok{background:#DCEFF3;border:1px solid #B5DCE4;border-radius:10px;padding:10px 12px;color:#0E3B53}
+.ob-paid{border-top:1px dashed #D6E6EA;padding-top:14px;margin-top:8px}
+.ob-lookup summary{cursor:pointer;font-weight:700;color:#16677A}
+.ob-lookup[open] summary{margin-bottom:12px}

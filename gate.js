@@ -18,12 +18,12 @@
     box.innerHTML =
       '<form style="background:#FFFFFF;border-radius:20px;padding:32px 28px;width:100%;max-width:340px;text-align:center;box-sizing:border-box">' +
       '<img src="logo.png" alt="" style="width:72px;height:72px;border-radius:50%">' +
-      '<h1 style="margin:12px 0 4px;font-size:22px;color:#0E3B53">58.8 海寓</h1>' +
-      '<p style="margin:0 0 18px;color:#4D6470;font-size:15px">網站準備中，請輸入密碼</p>' +
+      '<h1 style="margin:12px 0 4px;font-size:26px;color:#0E3B53">58.8 海寓</h1>' +
+      '<p style="margin:0 0 18px;color:#4D6470;font-size:14pt">網站準備中，請輸入密碼</p>' +
       '<label for="gate-pw" style="position:absolute;left:-9999px">密碼</label>' +
-      '<input id="gate-pw" type="password" inputmode="numeric" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:18px;padding:12px 14px;border:1.5px solid #D6E6EA;border-radius:12px;text-align:center">' +
-      '<p id="gate-err" role="alert" style="margin:8px 0 0;min-height:20px;color:#A3221A;font-size:14px"></p>' +
-      '<button type="submit" style="margin-top:8px;width:100%;padding:12px;border:0;border-radius:999px;background:#0E3B53;color:#FFFFFF;font-size:16px;font-weight:700;cursor:pointer">進入</button>' +
+      '<input id="gate-pw" type="password" inputmode="numeric" autocomplete="off" style="width:100%;box-sizing:border-box;font-size:14pt;padding:12px 14px;border:1.5px solid #D6E6EA;border-radius:12px;text-align:center">' +
+      '<p id="gate-err" role="alert" style="margin:8px 0 0;min-height:20px;color:#A3221A;font-size:14pt"></p>' +
+      '<button type="submit" style="margin-top:8px;width:100%;padding:12px;border:0;border-radius:999px;background:#0E3B53;color:#FFFFFF;font-size:14pt;font-weight:700;cursor:pointer">進入</button>' +
       '</form>';
     document.body.appendChild(box);
     var input = box.querySelector('#gate-pw');

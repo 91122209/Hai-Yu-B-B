@@ -80,3 +80,5 @@
 .ob-paid{border-top:1px dashed #D6E6EA;padding-top:14px;margin-top:8px}
 .ob-lookup summary{cursor:pointer;font-weight:700;color:#16677A}
 .ob-lookup[open] summary{margin-bottom:12px}
+.ob-room.whole{background:#FBF4E2;border-color:#EBD9A8}
+.ob-room.whole.on{background:#F5E6BE;border-color:#8A6A1F}

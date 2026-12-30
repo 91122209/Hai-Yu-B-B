@@ -46,6 +46,8 @@
     box.appendChild(el('div', { class: 'ob-card ob-off' }, [
       el('p', { text: msg || '線上訂房暫時無法使用，請直接來電或加 LINE 訂房。' }),
       el('a', { class: 'ob-btn', href: 'tel:0937636773', text: '來電 0937-636-773' }),
+      ' ',
+      el('a', { class: 'ob-btn', href: 'https://line.me/R/ti/p/%40575tprig', target: '_blank', rel: 'noopener', style: 'background:#06C755', text: 'LINE 詢問' }),
     ]));
   }
 
@@ -101,7 +103,7 @@
     var wrap = el('div', { class: 'ob-card ob-cal-card' }, [
       el('div', { class: 'ob-whole' }, [
         el('p', { class: 'ob-whole-name', text: w.name + '｜' + w.tags }),
-        el('p', { class: 'ob-note', text: '最多 ' + w.maxGuests + ' 人，另加 ' + w.infantAge + ' 歲以下嬰兒 ' + w.maxInfants + ' 位（免費）。價格為整棟每晚。' }),
+        el('p', { class: 'ob-note', text: '最多 ' + w.maxGuests + ' 人，另加 ' + w.infantAge + ' 歲以下幼兒 ' + w.maxInfants + ' 位（免費）。價格為整棟每晚。' }),
         el('div', { class: 'ob-tiers' }, [
           el('span', { class: 't-weekday' }, ['平常日（日～四）', el('strong', { text: money(w.weekday) })]),
           el('span', { class: 't-weekend' }, ['例假日（五、六）', el('strong', { text: money(w.weekend) })]),
@@ -218,7 +220,7 @@
     var kidSel = el('select', { name: 'kids' });
     for (var k = 0; k <= W.maxInfants; k++) kidSel.appendChild(el('option', { value: String(k), text: k ? k + ' 位' : '沒有' }));
     form.appendChild(field('入住人數 *', g, W.infantAge + ' 歲以上（含兒童）都算，最多 ' + W.maxGuests + ' 人'));
-    form.appendChild(field(W.infantAge + ' 歲以下嬰兒（免費）', kidSel, '最多 ' + W.maxInfants + ' 位'));
+    form.appendChild(field(W.infantAge + ' 歲以下幼兒（免費）', kidSel, '最多 ' + W.maxInfants + ' 位'));
     form.appendChild(el('label', { class: 'ob-check' }, [el('input', { type: 'checkbox', name: 'pets' }), el('span', { text: '會帶寵物（寵物不可上床）' })]));
     form.appendChild(field('備註（選填）', el('textarea', { name: 'note', rows: '3', maxlength: '300' })));
     form.appendChild(el('input', { type: 'text', name: 'website', class: 'ob-hp', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' }));

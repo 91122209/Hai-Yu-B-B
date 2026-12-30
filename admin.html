@@ -37,7 +37,7 @@ table.cal{border-collapse:collapse;font-size:11.2pt}
 .cal th,.cal td{border:1px solid #E3EDF0;text-align:center;min-width:44px;height:40px;padding:0}
 .cal th.room{position:sticky;left:0;background:#fff;min-width:92px;text-align:left;padding:0 8px;z-index:1}
 .cal thead th{background:#F6FAFB;cursor:pointer;line-height:1.2;padding:4px 0}
-.cal thead th.sat,.cal thead th.hol{background:#FBF4E2;color:#6B5216}
+.cal thead th.sat{background:#FBF4E2;color:#6B5216}.cal thead th.hol{background:#F2DDA8;color:#5A430E;font-weight:700}
 .cal td button{width:100%;height:40px;border:0;background:transparent;cursor:pointer;font-size:10.5pt}
 .cal td.c-paid button{background:#E9897F;color:#fff;font-weight:700}
 .cal td.c-pending button{background:#F5D98C;color:#5A430E;font-weight:700}
@@ -129,7 +129,7 @@ function drawList(){
     h += '<div class="card bk"><div class="bk-head"><strong>'+esc(b.name)+'｜'+esc(room)+'</strong><span class="tag st-'+b.status+'">'+STATUS[b.status]+'</span></div>' +
       '<p>'+nice(b.checkin)+' 入住 → '+nice(b.checkout)+' 退房，'+b.nights+' 晚</p>' +
       '<p>電話 <a href="tel:'+esc(b.phone)+'">'+esc(b.phone)+'</a>'+(b.line_id?'　LINE：'+esc(b.line_id):'')+'</p>' +
-      '<p>'+b.guests+' 人'+(b.kids?'＋幼兒 '+b.kids+' 位':'')+(b.pets?'　🐾 會帶寵物':'')+'　總價 '+money(b.total)+'　訂金 <strong>'+money(b.deposit)+'</strong></p>' +
+      '<p>'+b.guests+' 人'+(b.kids?'＋嬰兒 '+b.kids+' 位':'')+(b.pets?'　🐾 會帶寵物':'')+'　總價 '+money(b.total)+'　訂金 <strong>'+money(b.deposit)+'</strong></p>' +
       (b.note ? '<p class="muted">備註：'+esc(b.note)+'</p>' : '') +
       (b.paid_last5 ? '<div class="paidbox">客人回報已匯款：末 5 碼 '+esc(b.paid_last5)+'，金額 '+(b.paid_amount?money(b.paid_amount):'未填')+(b.paid_note?'，'+esc(b.paid_note):'')+'（'+twTime(b.paid_at)+'）</div>' : '') +
       '<p class="muted">編號 '+esc(b.code)+'　下單 '+twTime(b.created_at)+(b.status==='pending'?'　保留到 '+twTime(b.expires_at)+'（剩約 '+left+' 小時）':'')+'</p>' +
@@ -167,9 +167,9 @@ function drawCal(r, from, to){
   var hol = {}; r.holidays.forEach(function(d){ hol[d]=1; });
   var days = []; for (var d=from; d<=to; d=addDays(d,1)) days.push(d);
   var h = '<div class="row"><button class="btn ghost" id="pm">‹ 上個月</button><strong style="font-size:17px;color:#0E3B53">'+y+' 年 '+m+' 月</strong><button class="btn ghost" id="nm">下個月 ›</button></div>' +
-    '<p class="muted" style="margin:0 0 8px">點空格可以「關房」，點灰色可以重新開放，點黃色或藍色看訂單。點最上面的日期可以設定「假日價」（連假、過年）。</p>' +
+    '<p class="muted" style="margin:0 0 8px">點空格可以「關房」，點灰色可以重新開放，點黃色或藍色看訂單。點最上面的日期可以設定「連假・春節價」（$15,000）。週五、週六會自動算例假日價（$12,000）。</p>' +
     '<div class="cal-wrap"><table class="cal"><thead><tr><th class="room">房間</th>';
-  days.forEach(function(d){ var w=dow(d); h += '<th class="'+(w===6?'sat':'')+(hol[d]?' hol':'')+'" data-day="'+d+'" title="點一下切換假日價">'+(+d.slice(8))+'<br>'+WEEK[w]+(hol[d]?'<br>假日':'')+'</th>'; });
+  days.forEach(function(d){ var w=dow(d); h += '<th class="'+(w===5||w===6?'sat':'')+(hol[d]?' hol':'')+'" data-day="'+d+'" title="點一下切換連假價">'+(+d.slice(8))+'<br>'+WEEK[w]+(hol[d]?'<br>連假':'')+'</th>'; });
   h += '</tr></thead><tbody>';
   Object.keys(r.rooms).forEach(function(id){
     h += '<tr><th class="room">'+esc(r.rooms[id].name)+'</th>';
@@ -184,7 +184,7 @@ function drawCal(r, from, to){
     });
     h += '</tr>';
   });
-  h += '</tbody></table></div><div class="legend"><span><i style="background:#F5D98C"></i>等待匯款</span><span><i style="background:#E9897F"></i>已回報匯款</span><span><i style="background:#16677A"></i>已確認</span><span><i style="background:#9AA9AF"></i>關房</span><span><i style="background:#FBF4E2;border:1px solid #EBD9A8"></i>假日價</span></div>' +
+  h += '</tbody></table></div><div class="legend"><span><i style="background:#F5D98C"></i>等待匯款</span><span><i style="background:#E9897F"></i>已回報匯款</span><span><i style="background:#16677A"></i>已確認</span><span><i style="background:#9AA9AF"></i>關房</span><span><i style="background:#FBF4E2;border:1px solid #EBD9A8"></i>週五、週六</span><span><i style="background:#F2DDA8;border:1px solid #DDB866"></i>連假・春節</span></div>' +
     '<div class="card"><strong style="color:#0E3B53">一次關房／開房</strong><div class="row" style="margin-top:8px"><select id="br"><option value="all">全部房間</option>'+Object.keys(r.rooms).map(function(id){ return '<option value="'+id+'">'+esc(r.rooms[id].name)+'</option>'; }).join('')+'</select>' +
     '<input type="date" id="bf"> 到 <input type="date" id="bt"><button class="btn" id="bclose">關房</button><button class="btn ghost" id="bopen">開放</button></div><p class="muted" style="margin:0">已經有人訂的晚上不會被影響。</p></div>';
   v.innerHTML = h;
@@ -193,7 +193,7 @@ function drawCal(r, from, to){
   document.getElementById('nm').onclick = function(){ shift(1); };
   v.querySelectorAll('thead th[data-day]').forEach(function(th){
     th.onclick = function(){ var d=th.dataset.day, on=!hol[d];
-      if (!confirm(nice(d)+(on?' 設為假日價？':' 改回平日價？'))) return;
+      if (!confirm(nice(d)+(on?' 設為連假・春節價（$15,000）？':' 取消連假價？'))) return;
       api('holiday',{date:d,on:on}).then(loadCal).catch(function(){}); };
   });
   v.querySelectorAll('td button').forEach(function(b){
